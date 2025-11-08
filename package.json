@@ -1,0 +1,39 @@
+{
+  "name": "election-dapp",
+  "version": "1.0.0",
+  "description": "A decentralized voting application built with Solidity and Web3",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server . -p 3000 -a localhost -o",
+    "start-https": "node setup-https.js",
+    "dev": "npx live-server --port=3000 --open=/",
+    "deploy": "node deploy.js",
+    "deploy-local": "node deploy.js",
+    "build": "echo 'No build process needed for static files'",
+    "test": "echo 'Add your test scripts here'"
+  },
+  "keywords": [
+    "blockchain",
+    "ethereum",
+    "solidity",
+    "web3",
+    "dapp",
+    "voting",
+    "election"
+  ],
+  "author": "Neaa",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2",
+    "mkcert": "^3.2.0"
+  },
+  "dependencies": {
+    "web3": "^4.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nixx1760/election-dapp.git"
+  },
+  "homepage": "https://github.com/nixx1760/election-dapp#readme"
+}

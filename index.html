@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election DApp</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-vote-yea"></i> Election DApp</h1>
+                <div class="wallet-info">
+                    <button onclick="window.location.href='demo.html'" class="btn btn-primary">
+                        <i class="fas fa-cube"></i> Launch ElectionChain
+                    </button>
+                    <button id="connectWallet" class="btn btn-secondary">
+                        <i class="fas fa-wallet"></i> Connect Wallet
+                    </button>
+                    <div id="walletAddress" class="wallet-address"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Admin Panel -->
+            <section class="admin-panel" id="adminPanel" style="display: none;">
+                <div class="panel-header">
+                    <h2><i class="fas fa-user-shield"></i> Admin Panel</h2>
+                </div>
+                <div class="panel-content">
+                    <div class="admin-controls">
+                        <div class="control-group">
+                            <label for="startTime">Set Election Start Time:</label>
+                            <input type="datetime-local" id="startTime" class="form-input">
+                            <button id="setStartTime" class="btn btn-secondary">Set Start Time</button>
+                        </div>
+                        <div class="control-group">
+                            <label for="stopTime">Set Election End Time:</label>
+                            <input type="datetime-local" id="stopTime" class="form-input">
+                            <button id="setStopTime" class="btn btn-secondary">Set End Time</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Candidate Registration -->
+            <section class="registration-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-plus"></i> Register as Candidate</h2>
+                </div>
+                <div class="form-container">
+                    <input type="text" id="candidateName" placeholder="Enter your name" class="form-input" required>
+                    <button id="registerCandidate" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Register (0.1 ETH)
+                    </button>
+                </div>
+            </section>
+
+            <!-- Candidate Support -->
+            <section class="support-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-handshake"></i> Support a Candidate</h2>
+                </div>
+                <div class="form-container">
+                    <select id="candidateSelect" class="form-input">
+                        <option value="">Select a candidate to support</option>
+                    </select>
+                    <button id="supportCandidate" class="btn btn-secondary">
+                        <i class="fas fa-thumbs-up"></i> Support Candidate
+                    </button>
+                </div>
+            </section>
+
+            <!-- Voting Section -->
+            <section class="voting-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-vote-yea"></i> Cast Your Vote</h2>
+                </div>
+                <div class="candidates-grid" id="candidatesGrid">
+                    <!-- Candidates will be dynamically loaded here -->
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Election Results</h2>
+                </div>
+                <div class="results-container">
+                    <button id="getResults" class="btn btn-success">
+                        <i class="fas fa-trophy"></i> Get Results
+                    </button>
+                    <div id="winnerDisplay" class="winner-display"></div>
+                    <div id="allResults" class="all-results"></div>
+                </div>
+            </section>
+
+            <!-- Election Status -->
+            <section class="status-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-info-circle"></i> Election Status</h2>
+                </div>
+                <div class="status-container">
+                    <div class="status-item">
+                        <span class="status-label">Start Time:</span>
+                        <span id="startTimeDisplay" class="status-value">Loading...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">End Time:</span>
+                        <span id="endTimeDisplay" class="status-value">Loading...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Status:</span>
+                        <span id="electionStatus" class="status-value">Loading...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Total Candidates:</span>
+                        <span id="totalCandidates" class="status-value">Loading...</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Processing transaction...</p>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div id="notificationToast" class="notification-toast">
+            <div class="toast-content">
+                <i class="fas fa-check-circle"></i>
+                <span id="toastMessage"></span>
+            </div>
+        </div>
+    </div>
+
+    
+</body>
+</html>

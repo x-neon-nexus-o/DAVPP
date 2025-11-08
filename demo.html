@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElectionChain - Decentralized Voting Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-cube"></i>
+                    <h1>ElectionChain</h1>
+                    <span class="network-badge">Ethereum Network</span>
+                </div>
+                <div class="header-actions">
+                    <div class="wallet-status">
+                        <i class="fas fa-wallet"></i>
+                        <span id="walletStatus">Connected</span>
+                    </div>
+                    <div class="blockchain-info">
+                        <i class="fas fa-link"></i>
+                        <span>Block #12,847,392</span>
+                    </div>
+                    <div class="gas-info">
+                        <i class="fas fa-fire"></i>
+                        <span>Gas: 21 Gwei</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="auth-section" id="authSection">
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+                    <button class="tab-btn" onclick="switchTab('register')">Register</button>
+                </div>
+                
+                <div class="auth-content">
+                    <div id="loginTab" class="tab-content active">
+                        <h3><i class="fas fa-sign-in-alt"></i> User Login</h3>
+                        <div class="form-group">
+                            <label for="userAddress">Wallet Address:</label>
+                            <input type="text" id="userAddress" placeholder="0x..." class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="userRole">Role:</label>
+                            <select id="userRole" class="form-input">
+                                <option value="voter">Voter</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <button onclick="loginUser()" class="btn btn-primary">
+                            <i class="fas fa-unlock"></i> Connect Wallet
+                        </button>
+                    </div>
+                    
+                    <div id="registerTab" class="tab-content">
+                        <h3><i class="fas fa-user-plus"></i> Register as Voter</h3>
+                        <div class="form-group">
+                            <label for="newUserAddress">Wallet Address:</label>
+                            <input type="text" id="newUserAddress" placeholder="0x..." class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="userName">Full Name:</label>
+                            <input type="text" id="userName" placeholder="Enter your full name" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="userEmail">Email:</label>
+                            <input type="email" id="userEmail" placeholder="Enter your email" class="form-input">
+                        </div>
+                        <button onclick="registerUser()" class="btn btn-secondary">
+                            <i class="fas fa-user-check"></i> Register Voter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="main-content" id="mainApp" style="display: none;">
+            
+            <!-- User Dashboard -->
+            <section class="user-dashboard">
+                <div class="dashboard-header">
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <div>
+                            <h3 id="loggedUserName">User</h3>
+                            <p id="loggedUserAddress">0x...</p>
+                            <span id="loggedUserRole" class="role-badge">Voter</span>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="btn btn-outline">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </section>
+
+            <section class="admin-panel" id="adminPanel" style="display: none;">
+                <div class="panel-header">
+                    <h2><i class="fas fa-user-shield"></i> Admin Control Panel</h2>
+                </div>
+                <div class="panel-content">
+                    <div class="admin-controls">
+                        <div class="control-group">
+                            <label for="startTime">Set Election Start Time:</label>
+                            <input type="datetime-local" id="startTime" class="form-input">
+                            <button onclick="setStartTime()" class="btn btn-secondary">Set Start Time</button>
+                        </div>
+                        <div class="control-group">
+                            <label for="stopTime">Set Election End Time:</label>
+                            <input type="datetime-local" id="stopTime" class="form-input">
+                            <button onclick="setStopTime()" class="btn btn-secondary">Set End Time</button>
+                        </div>
+                        <div class="control-group">
+                            <button onclick="declareResults()" class="btn btn-warning">
+                                <i class="fas fa-bullhorn"></i> Declare Results Early
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="registration-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-plus"></i> Candidate Registration</h2>
+                </div>
+                <div class="form-container">
+                    <input type="text" id="candidateName" placeholder="Enter candidate name" class="form-input" required>
+                    <input type="text" id="candidateParty" placeholder="Political party (optional)" class="form-input">
+                    <button onclick="registerCandidate()" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Register Candidate
+                    </button>
+                </div>
+            </section>
+
+            <section class="support-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-handshake"></i> Support Candidates</h2>
+                </div>
+                <div class="form-container">
+                    <select id="candidateSelect" class="form-input">
+                        <option value="">Select a candidate to support</option>
+                    </select>
+                    <button onclick="supportCandidate()" class="btn btn-secondary">
+                        <i class="fas fa-thumbs-up"></i> Support Candidate
+                    </button>
+                </div>
+            </section>
+
+            <section class="voting-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-vote-yea"></i> Cast Your Vote</h2>
+                    <div class="voting-status">
+                        <span id="votingStatus" class="status-badge">Ready to Vote</span>
+                    </div>
+                </div>
+                <div class="candidates-grid" id="candidatesGrid">
+                    <!-- Candidates will be dynamically loaded here -->
+                </div>
+            </section>
+
+            <section class="results-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Election Results</h2>
+                </div>
+                <div class="results-container">
+                    <button onclick="getResults()" class="btn btn-success">
+                        <i class="fas fa-trophy"></i> View Results
+                    </button>
+                    <div id="winnerDisplay" class="winner-display"></div>
+                    <div id="allResults" class="all-results"></div>
+                </div>
+            </section>
+
+            <section class="status-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-info-circle"></i> Blockchain Status</h2>
+                </div>
+                <div class="status-container">
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="status-label">Contract Address:</span>
+                            <span id="contractAddress" class="status-value">0x742d35Cc6634C0532925a3b8D1a8e0A6b0c1D2e3</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Network:</span>
+                            <span id="networkName" class="status-value">Ethereum Mainnet</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Start Time:</span>
+                            <span id="startTimeDisplay" class="status-value">Not set</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">End Time:</span>
+                            <span id="endTimeDisplay" class="status-value">Not set</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Election Status:</span>
+                            <span id="electionStatus" class="status-value">Ready</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Total Candidates:</span>
+                            <span id="totalCandidates" class="status-value">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Total Votes:</span>
+                            <span id="totalVotes" class="status-value">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Registered Voters:</span>
+                            <span id="registeredVoters" class="status-value">0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="notificationToast" class="notification-toast">
+            <div class="toast-content">
+                <i class="fas fa-check-circle"></i>
+                <span id="toastMessage"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ElectionChainApp {
+            constructor() {
+                this.candidates = [];
+                this.voters = new Set();
+                this.registeredUsers = new Map();
+                this.electionStartTime = null;
+                this.electionEndTime = null;
+                this.candidatesCount = 0;
+                this.currentUser = null;
+                this.resultsDeclared = false;
+                
+                this.init();
+            }
+
+            init() {
+                this.updateUI();
+                this.showNotification('ElectionChain connected to Ethereum network', 'success');
+            }
+
+            switchTab(tabName) {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+                event.target.classList.add('active');
+                document.getElementById(tabName + 'Tab').classList.add('active');
+            }
+
+            loginUser() {
+                const address = document.getElementById('userAddress').value.trim();
+                const role = document.getElementById('userRole').value;
+                
+                if (!address) {
+                    this.showNotification('Please enter a wallet address!', 'error');
+                    return;
+                }
+
+                const adminAddress = '0x00523d6340358Ae8f7bA140fa2D93eC9B90cF2dd';
+                if (role === 'admin' && address.toLowerCase() !== adminAddress.toLowerCase()) {
+                    this.showNotification('Only the designated admin address can access admin privileges!', 'error');
+                    return;
+                }
+
+                if (role === 'voter' && !this.registeredUsers.has(address)) {
+                    this.showNotification('Please register as a voter first.', 'error');
+                    return;
+                }
+
+                this.currentUser = {
+                    address: address,
+                    role: role,
+                    name: this.registeredUsers.get(address)?.name || 'User',
+                    email: this.registeredUsers.get(address)?.email || ''
+                };
+
+                this.showMainApp();
+                this.showNotification(`Welcome back, ${this.currentUser.name}!`, 'success');
+            }
+
+            registerUser() {
+                const address = document.getElementById('newUserAddress').value.trim();
+                const name = document.getElementById('userName').value.trim();
+                const email = document.getElementById('userEmail').value.trim();
+                
+                if (!address || !name || !email) {
+                    this.showNotification('Please fill in all fields!', 'error');
+                    return;
+                }
+
+                if (this.registeredUsers.has(address)) {
+                    this.showNotification('User already registered!', 'error');
+                    return;
+                }
+
+                this.registeredUsers.set(address, { name, email, role: 'voter' });
+
+                document.getElementById('newUserAddress').value = '';
+                document.getElementById('userName').value = '';
+                document.getElementById('userEmail').value = '';
+                
+                this.showNotification(`User ${name} registered successfully!`, 'success');
+            }
+
+            showMainApp() {
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+
+                document.getElementById('loggedUserName').textContent = this.currentUser.name;
+                document.getElementById('loggedUserAddress').textContent = this.currentUser.address;
+                document.getElementById('loggedUserRole').textContent = this.currentUser.role;
+                document.getElementById('loggedUserRole').className = `role-badge ${this.currentUser.role}`;
+
+                const adminPanel = document.getElementById('adminPanel');
+                const registrationSection = document.querySelector('.registration-section');
+                const supportSection = document.querySelector('.support-section');
+                const votingSection = document.querySelector('.voting-section');
+                const resultsSection = document.querySelector('.results-section');
+
+                if (this.currentUser.role === 'admin') {
+                    // Admin: only admin controls + candidate registration + results
+                    adminPanel.style.display = 'block';
+                    registrationSection.style.display = 'block';
+                    supportSection.style.display = 'none';
+                    votingSection.style.display = 'none';
+                    resultsSection.style.display = 'block';
+                } else {
+                    // Voter: only support + vote + results
+                    adminPanel.style.display = 'none';
+                    registrationSection.style.display = 'none';
+                    supportSection.style.display = 'block';
+                    votingSection.style.display = 'block';
+                    resultsSection.style.display = 'block';
+                }
+                
+                this.updateUI();
+            }
+
+            logout() {
+                this.currentUser = null;
+                document.getElementById('authSection').style.display = 'block';
+                document.getElementById('mainApp').style.display = 'none';
+                this.showNotification('Logged out successfully', 'info');
+            }
+
+            registerCandidate() {
+                if (!this.currentUser) {
+                    this.showNotification('Please login first!', 'error');
+                    return;
+                }
+
+                if (this.currentUser.role !== 'admin') {
+                    this.showNotification('Only admins can register candidates.', 'error');
+                    return;
+                }
+
+                const name = document.getElementById('candidateName').value.trim();
+                const party = document.getElementById('candidateParty').value.trim();
+                
+                if (!name) {
+                    this.showNotification('Please enter a candidate name!', 'error');
+                    return;
+                }
+
+                if (this.candidates.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+                    this.showNotification('Candidate with this name already exists!', 'error');
+                    return;
+                }
+
+                this.candidatesCount++;
+                const newCandidate = {
+                    id: this.candidatesCount,
+                    name: name,
+                    party: party || 'Independent',
+                    supported: false,
+                    voteCount: 0,
+                    registeredBy: this.currentUser.address
+                };
+
+                this.candidates.push(newCandidate);
+                document.getElementById('candidateName').value = '';
+                document.getElementById('candidateParty').value = '';
+                
+                this.updateCandidateDisplay();
+                this.updateCandidateSelect();
+                this.updateStatus();
+                this.showNotification(`Candidate "${name}" registered successfully!`, 'success');
+            }
+
+            supportCandidate() {
+                if (!this.currentUser) {
+                    this.showNotification('Please login first!', 'error');
+                    return;
+                }
+
+                if (this.currentUser.role !== 'voter') {
+                    this.showNotification('Only voters can support candidates.', 'error');
+                    return;
+                }
+
+                const candidateId = parseInt(document.getElementById('candidateSelect').value);
+                
+                if (!candidateId) {
+                    this.showNotification('Please select a candidate to support!', 'error');
+                    return;
+                }
+
+                const candidate = this.candidates.find(c => c.id === candidateId);
+                if (!candidate) {
+                    this.showNotification('Candidate not found!', 'error');
+                    return;
+                }
+
+                if (candidate.supported) {
+                    this.showNotification('Candidate is already supported!', 'error');
+                    return;
+                }
+
+                candidate.supported = true;
+                this.updateCandidateDisplay();
+                this.updateCandidateSelect();
+                this.showNotification(`Candidate "${candidate.name}" is now supported!`, 'success');
+            }
+
+            voteForCandidate(candidateId) {
+                if (!this.currentUser) {
+                    this.showNotification('Please login first!', 'error');
+                    return;
+                }
+
+                if (this.currentUser.role !== 'voter') {
+                    this.showNotification('Only voters can cast votes.', 'error');
+                    return;
+                }
+
+                const candidate = this.candidates.find(c => c.id === candidateId);
+                if (!candidate) {
+                    this.showNotification('Candidate not found!', 'error');
+                    return;
+                }
+
+                if (!candidate.supported) {
+                    this.showNotification('Candidate must be supported before voting!', 'error');
+                    return;
+                }
+
+                if (!this.isElectionActive() && !this.resultsDeclared) {
+                    this.showNotification('Election is not currently active!', 'error');
+                    return;
+                }
+
+                if (this.voters.has(this.currentUser.address)) {
+                    this.showNotification('You have already voted!', 'error');
+                    return;
+                }
+
+                candidate.voteCount++;
+                this.voters.add(this.currentUser.address);
+                
+                this.updateCandidateDisplay();
+                this.updateStatus();
+                this.showNotification(`Vote cast for "${candidate.name}"! Transaction confirmed.`, 'success');
+            }
+
+            getResults() {
+                if (!this.isElectionEnded() && !this.resultsDeclared) {
+                    this.showNotification('Election has not ended yet!', 'error');
+                    return;
+                }
+
+                const winner = this.candidates.reduce((prev, current) => 
+                    (prev.voteCount > current.voteCount) ? prev : current
+                );
+
+                const winnerDisplay = document.getElementById('winnerDisplay');
+                winnerDisplay.innerHTML = `
+                    <div class="winner-card">
+                        <h3>🏆 Election Winner</h3>
+                        <h2>${winner.name}</h2>
+                        <p class="winner-party">${winner.party}</p>
+                        <div class="winner-stats">
+                            <span class="vote-count">${winner.voteCount} votes</span>
+                            <span class="percentage">${this.calculatePercentage(winner.voteCount)}%</span>
+                        </div>
+                    </div>
+                `;
+                winnerDisplay.style.display = 'block';
+
+                const allResults = document.getElementById('allResults');
+                allResults.innerHTML = '<h4>Complete Results:</h4>';
+                
+                this.candidates
+                    .sort((a, b) => b.voteCount - a.voteCount)
+                    .forEach((candidate, index) => {
+                        const resultItem = document.createElement('div');
+                        resultItem.className = 'result-item';
+                        resultItem.innerHTML = `
+                            <div class="result-rank">#${index + 1}</div>
+                            <div class="result-info">
+                                <span class="result-name">${candidate.name}</span>
+                                <span class="result-party">${candidate.party}</span>
+                            </div>
+                            <div class="result-stats">
+                                <span class="result-votes">${candidate.voteCount} votes</span>
+                                <span class="result-percentage">${this.calculatePercentage(candidate.voteCount)}%</span>
+                            </div>
+                        `;
+                        allResults.appendChild(resultItem);
+                    });
+
+                this.showNotification('Results displayed successfully!', 'success');
+            }
+
+            declareResults() {
+                if (!this.currentUser || this.currentUser.role !== 'admin') {
+                    this.showNotification('Only admins can declare results!', 'error');
+                    return;
+                }
+
+                this.resultsDeclared = true;
+                this.updateStatus();
+                this.showNotification('Results declared early by admin!', 'warning');
+                this.getResults();
+
+                this.resetAdminPanel();
+            }
+
+            calculatePercentage(voteCount) {
+                const totalVotes = this.candidates.reduce((sum, candidate) => sum + candidate.voteCount, 0);
+                if (totalVotes === 0) return 0;
+                return ((voteCount / totalVotes) * 100).toFixed(1);
+            }
+
+            setStartTime() {
+                if (!this.currentUser || this.currentUser.role !== 'admin') {
+                    this.showNotification('Only admins can set election times!', 'error');
+                    return;
+                }
+
+                const startTimeInput = document.getElementById('startTime');
+                const startTime = new Date(startTimeInput.value);
+                const now = new Date();
+                
+                if (isNaN(startTime.getTime())) {
+                    this.showNotification('Please select a valid start time!', 'error');
+                    return;
+                }
+
+                if (startTime <= now) {
+                    this.showNotification('Start time cannot be in the past!', 'error');
+                    return;
+                }
+
+                if (this.electionEndTime && startTime >= this.electionEndTime) {
+                    this.showNotification('Start time must be before end time!', 'error');
+                    return;
+                }
+
+                this.electionStartTime = startTime;
+                document.getElementById('startTimeDisplay').textContent = this.electionStartTime.toLocaleString();
+                this.updateStatus();
+                this.showNotification('Election start time set successfully!', 'success');
+            }
+
+            setStopTime() {
+                if (!this.currentUser || this.currentUser.role !== 'admin') {
+                    this.showNotification('Only admins can set election times!', 'error');
+                    return;
+                }
+
+                const stopTimeInput = document.getElementById('stopTime');
+                const stopTime = new Date(stopTimeInput.value);
+                const now = new Date();
+                
+                if (isNaN(stopTime.getTime())) {
+                    this.showNotification('Please select a valid end time!', 'error');
+                    return;
+                }
+
+                if (stopTime <= now) {
+                    this.showNotification('End time cannot be in the past!', 'error');
+                    return;
+                }
+
+                if (this.electionStartTime && stopTime <= this.electionStartTime) {
+                    this.showNotification('End time must be after start time!', 'error');
+                    return;
+                }
+
+                this.electionEndTime = stopTime;
+                document.getElementById('endTimeDisplay').textContent = this.electionEndTime.toLocaleString();
+                this.updateStatus();
+                this.showNotification('Election end time set successfully!', 'success');
+            }
+
+            isElectionActive() {
+                const now = new Date();
+                
+                if (this.electionStartTime && now < this.electionStartTime) {
+                    return false;
+                }
+                
+                if (this.electionEndTime && now > this.electionEndTime) {
+                    return false;
+                }
+                
+                return true;
+            }
+
+            isElectionEnded() {
+                return this.electionEndTime && new Date() > this.electionEndTime;
+            }
+
+            updateCandidateDisplay() {
+                const candidatesGrid = document.getElementById('candidatesGrid');
+                candidatesGrid.innerHTML = '';
+
+                this.candidates.forEach(candidate => {
+                    const candidateCard = document.createElement('div');
+                    candidateCard.className = `candidate-card ${candidate.supported ? 'supported' : ''}`;
+                    
+                    candidateCard.innerHTML = `
+                        <div class="candidate-header">
+                            <h3>${candidate.name}</h3>
+                            <span class="candidate-party">${candidate.party}</span>
+                        </div>
+                        <div class="candidate-info">
+                            <span class="candidate-id">Candidate #${candidate.id}</span>
+                            <span class="vote-count">${candidate.voteCount} votes</span>
+                        </div>
+                        <div class="candidate-actions">
+                            <button class="btn-vote" onclick="electionApp.voteForCandidate(${candidate.id})" 
+                                    ${candidate.supported ? '' : 'disabled'}>
+                                <i class="fas fa-vote-yea"></i> Vote
+                            </button>
+                            ${!candidate.supported ? `
+                                <button class="btn-vote" onclick="electionApp.supportCandidateById(${candidate.id})" 
+                                        style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                    <i class="fas fa-handshake"></i> Support
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                    
+                    candidatesGrid.appendChild(candidateCard);
+                });
+            }
+
+            supportCandidateById(candidateId) {
+                const candidate = this.candidates.find(c => c.id === candidateId);
+                if (candidate && !candidate.supported) {
+                    candidate.supported = true;
+                    this.updateCandidateDisplay();
+                    this.updateCandidateSelect();
+                    this.showNotification(`Candidate "${candidate.name}" is now supported!`, 'success');
+                }
+            }
+
+            updateCandidateSelect() {
+                const candidateSelect = document.getElementById('candidateSelect');
+                candidateSelect.innerHTML = '<option value="">Select a candidate to support</option>';
+                
+                this.candidates
+                    .filter(candidate => !candidate.supported)
+                    .forEach(candidate => {
+                        const option = document.createElement('option');
+                        option.value = candidate.id;
+                        option.textContent = `${candidate.name} (${candidate.party})`;
+                        candidateSelect.appendChild(option);
+                    });
+            }
+
+            updateStatus() {
+                document.getElementById('totalCandidates').textContent = this.candidates.length;
+                document.getElementById('registeredVoters').textContent = this.registeredUsers.size;
+                
+                const totalVotes = this.candidates.reduce((sum, candidate) => sum + candidate.voteCount, 0);
+                document.getElementById('totalVotes').textContent = totalVotes;
+
+                document.getElementById('startTimeDisplay').textContent = 
+                    this.electionStartTime ? this.electionStartTime.toLocaleString() : 'Not set';
+                
+                document.getElementById('endTimeDisplay').textContent = 
+                    this.electionEndTime ? this.electionEndTime.toLocaleString() : 'Not set';
+
+                let status = 'Ready';
+                if (this.resultsDeclared) {
+                    status = 'Results Declared';
+                } else if (this.electionStartTime && new Date() < this.electionStartTime) {
+                    status = 'Not Started';
+                } else if (this.electionEndTime && new Date() > this.electionEndTime) {
+                    status = 'Ended';
+                    this.resetAdminPanel();
+                } else if (this.electionStartTime || this.electionEndTime) {
+                    status = 'Active';
+                }
+
+                document.getElementById('electionStatus').textContent = status;
+               
+                const votingStatus = document.getElementById('votingStatus');
+                if (this.currentUser && this.voters.has(this.currentUser.address)) {
+                    votingStatus.textContent = 'Voted';
+                    votingStatus.className = 'status-badge voted';
+                } else if (this.isElectionActive() || this.resultsDeclared) {
+                    votingStatus.textContent = 'Ready to Vote';
+                    votingStatus.className = 'status-badge ready';
+                } else {
+                    votingStatus.textContent = 'Voting Closed';
+                    votingStatus.className = 'status-badge closed';
+                }
+            }
+
+            updateUI() {
+                this.updateCandidateDisplay();
+                this.updateCandidateSelect();
+                this.updateStatus();
+            }
+
+            resetAdminPanel() {
+                document.getElementById('startTime').value = '';
+                document.getElementById('stopTime').value = '';
+                
+                this.electionStartTime = null;
+                this.electionEndTime = null;
+                this.resultsDeclared = false;
+ 
+                document.getElementById('startTimeDisplay').textContent = 'Not set';
+                document.getElementById('endTimeDisplay').textContent = 'Not set';
+                
+                this.showNotification('Admin panel reset for new election cycle', 'info');
+            }
+
+            showNotification(message, type = 'success') {
+                const toast = document.getElementById('notificationToast');
+                const toastMessage = document.getElementById('toastMessage');
+                
+                toastMessage.textContent = message;
+                
+                toast.className = `notification-toast ${type}`;
+                if (type === 'error') {
+                    toast.style.background = '#f56565';
+                } else if (type === 'warning') {
+                    toast.style.background = '#ed8936';
+                } else if (type === 'info') {
+                    toast.style.background = '#4299e1';
+                } else {
+                    toast.style.background = '#48bb78';
+                }
+                
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 4000);
+            }
+        }
+
+        let electionApp;
+        document.addEventListener('DOMContentLoaded', () => {
+            electionApp = new ElectionChainApp();
+        });
+
+        function switchTab(tabName) {
+            electionApp.switchTab(tabName);
+        }
+
+        function loginUser() {
+            electionApp.loginUser();
+        }
+
+        function registerUser() {
+            electionApp.registerUser();
+        }
+
+        function logout() {
+            electionApp.logout();
+        }
+
+        function registerCandidate() {
+            electionApp.registerCandidate();
+        }
+
+        function supportCandidate() {
+            electionApp.supportCandidate();
+        }
+
+        function voteForCandidate(candidateId) {
+            electionApp.voteForCandidate(candidateId);
+        }
+
+        function getResults() {
+            electionApp.getResults();
+        }
+
+        function declareResults() {
+            electionApp.declareResults();
+        }
+
+        function setStartTime() {
+            electionApp.setStartTime();
+        }
+
+        function setStopTime() {
+            electionApp.setStopTime();
+        }
+    </script>
+</body>
+</html>
